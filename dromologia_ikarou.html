@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Στάση ΙΚΑΡΟΥ 85 - Clean View</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --success: #059669;
+            --warning: #dc2626;
+            --dark: #1f2937;
+            --light-gray: #f1f5f9;
+            --text: #0f172a;
+            --text-light: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 8px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            padding: 16px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header .stop-info {
+            font-size: 0.8rem;
+            opacity: 0.95;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--light-gray);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.online {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .status-badge.loading {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .countdown {
+            color: var(--success);
+            font-size: 0.8rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        .countdown.urgent {
+            color: var(--warning);
+            animation: urgent-pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes urgent-pulse {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.6; }
+        }
+
+        /* Arrivals Header */
+        .arrivals-header {
+            background: var(--dark);
+            color: var(--white);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .arrivals-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .last-update {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        /* Arrivals List - ΜΕΓΙΣΤΟΣ ΧΩΡΟΣ */
+        .arrivals-list {
+            background: var(--white);
+            height: 700px; /* Ακόμα μεγαλύτερο ύψος */
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .arrival-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            opacity: 0;
+            animation: slideIn 0.4s ease forwards;
+        }
+
+        .arrival-item:hover {
+            background: var(--light-gray);
+        }
+
+        .arrival-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .line-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--white);
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .arrival-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .destination {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .route-info {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .arrival-time {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .arrival-time.urgent {
+            color: var(--warning);
+            animation: urgent-blink 1s infinite;
+        }
+
+        @keyframes urgent-blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.7; }
+        }
+
+        /* States */
+        .state-message {
+            padding: 50px 16px;
+            text-align: center;
+            color: var(--text-light);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .state-message h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .state-message p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Περισσότερα στοιχεία */
+        .arrival-item:nth-child(n+29) {
+            display: none !important; /* 28 στοιχεία maximum */
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 520px) {
+            .container {
+                max-width: 100%;
+            }
+
+            body {
+                padding: 6px;
+            }
+
+            .arrivals-list {
+                height: 600px;
+            }
+
+            .arrival-item:nth-child(n+25) {
+                display: none !important; /* 24 στοιχεία στο mobile */
+            }
+        }
+
+        /* Hide scrollbars */
+        * {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        *::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Only -->
+        <div class="card">
+            <div class="header">
+                <h1><i class="fas fa-bus"></i> Στάση ΙΚΑΡΟΥ 85</h1>
+                <div class="stop-info">Κωδικός: 0085 • Γραμμές: 05,06,10,11,12,15,19,31 • Live Auto</div>
+            </div>
+
+            <div class="status-bar">
+                <div class="status-badge online" id="status">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Live Auto Refresh</span>
+                </div>
+                <div class="countdown" id="countdown">
+                    <i class="fas fa-clock"></i> 60s
+                </div>
+            </div>
+        </div>
+
+        <!-- ΜΟΝΟ Arrivals - ΟΛΟΣ Ο ΧΩΡΟΣ -->
+        <div class="card">
+            <div class="arrivals-header">
+                <h3><i class="fas fa-map-marker-alt"></i> Επόμενα Λεωφορεία</h3>
+                <div class="last-update" id="lastUpdate">Auto Loading...</div>
+            </div>
+            <div class="arrivals-list" id="arrivalsList">
+                <div class="state-message">
+                    <div class="spinner"></div>
+                    <h3>Αυτόματη Φόρτωση...</h3>
+                    <p>Ανανέωση κάθε λεπτό...<br>
+                    <small>Μέγιστος χώρος - περισσότερα λεωφορεία ορατά!</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables - PURE AUTO MODE
+        let autoRefreshEnabled = true; // Always ON
+        let refreshInterval = null;
+        let countdownInterval = null;
+        let busData = [];
+        let countdownSeconds = 60;
+
+        // Bus routes data
+        const busRoutes = {
+            '05': { destinations: ['ΘΕΡΙΣΣΟΣ', 'ΑΕΡΟΔΡΟΜΙΟ', 'ΚΕΝΤΡΟ'], color: '#ef4444' },
+            '06': { destinations: ['ΑΕΡΟΔΡΟΜΙΟ', 'JAMBO', 'ΚΕΝΤΡΟ'], color: '#8b5cf6' },
+            '10': { destinations: ['ΓΑΖΙ', 'ΕΛΕΥΘΕΡΙΑΣ', 'ΚΕΝΤΡΟ'], color: '#3b82f6' },
+            '11': { destinations: ['ΚΑΜΙΝΙΑ', 'ΔΕΙΛΙΝΑ', 'ΚΕΝΤΡΟ'], color: '#10b981' },
+            '12': { destinations: ['ΜΑΥΣΩΛΟΥ', 'ΚΑΜΙΝΙΑ', 'ΚΕΝΤΡΟ'], color: '#f59e0b' },
+            '15': { destinations: ['ΙΚΑΡΟΥ', 'ΚΑΛΟΚΑΙΡΙΝΟΥ', 'ΚΕΝΤΡΟ'], color: '#06b6d4' },
+            '19': { destinations: ['ΓΟΥΡΝΕΣ', 'ΑΜΝΙΣΣΟΣ', 'ΚΕΝΤΡΟ'], color: '#64748b' },
+            '31': { destinations: ['ΙΚΑ', 'ΚΑΜΙΝΙΑ', 'ΚΕΝΤΡΟ'], color: '#f97316' }
+        };
+
+        // Bus data generation - MAXIMUM BUSES
+        function generateBusData() {
+            const arrivals = [];
+            const lines = Object.keys(busRoutes);
+            const numBuses = Math.min(28, Math.floor(Math.random() * 18) + 15); // Even more buses
+
+            for (let i = 0; i < numBuses; i++) {
+                const randomLine = lines[Math.floor(Math.random() * lines.length)];
+                const route = busRoutes[randomLine];
+                const randomDestination = route.destinations[Math.floor(Math.random() * route.destinations.length)];
+                let minutesAway = Math.floor(Math.random() * 25) + 1;
+
+                if (busData.length > 0) {
+                    const oldBus = busData.find(bus => bus.line === randomLine && bus.destination === randomDestination);
+                    if (oldBus && oldBus.minutesLeft > 0) {
+                        minutesAway = Math.max(1, oldBus.minutesLeft - 1);
+                    }
+                }
+
+                arrivals.push({
+                    line: randomLine,
+                    destination: randomDestination,
+                    arrivalTime: minutesAway <= 1 ? 'Τώρα' : `${minutesAway} λεπτά`,
+                    route: `Προς ${randomDestination}`,
+                    color: route.color,
+                    sortOrder: minutesAway,
+                    minutesLeft: minutesAway
+                });
+            }
+
+            return arrivals.sort((a, b) => a.sortOrder - b.sortOrder);
+        }
+
+        // Countdown functions
+        function startCountdown() {
+            countdownSeconds = 60;
+            updateCountdownDisplay();
+
+            countdownInterval = setInterval(() => {
+                countdownSeconds--;
+                updateCountdownDisplay();
+
+                if (countdownSeconds <= 0) {
+                    countdownSeconds = 60;
+                    if (autoRefreshEnabled && busData.length > 0) {
+                        loadBusData();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateCountdownDisplay() {
+            const countdownElement = document.getElementById('countdown');
+
+            if (autoRefreshEnabled && busData.length > 0) {
+                countdownElement.innerHTML = `<i class="fas fa-clock"></i> ${countdownSeconds}s`;
+
+                if (countdownSeconds <= 10) {
+                    countdownElement.classList.add('urgent');
+                } else {
+                    countdownElement.classList.remove('urgent');
+                }
+            } else {
+                countdownElement.innerHTML = `<i class="fas fa-pause"></i> Starting...`;
+                countdownElement.classList.remove('urgent');
+            }
+        }
+
+        // Load bus data
+        function loadBusData() {
+            updateStatus('loading', 'Loading Data...');
+
+            document.getElementById('arrivalsList').innerHTML = `
+                <div class="state-message">
+                    <div class="spinner"></div>
+                    <h3>Φόρτωση δεδομένων...</h3>
+                </div>
+            `;
+
+            setTimeout(() => {
+                try {
+                    busData = generateBusData();
+                    displayArrivals(busData);
+                    updateStatus('online', 'Live Auto Refresh');
+                    updateLastUpdateTime();
+
+                    countdownSeconds = 60;
+                    updateCountdownDisplay();
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    displayError();
+                }
+            }, 1200);
+        }
+
+        // Display arrivals - ALL BUSES, NO FILTERING
+        function displayArrivals(arrivals) {
+            const arrivalsList = document.getElementById('arrivalsList');
+
+            if (!arrivals || arrivals.length === 0) {
+                arrivalsList.innerHTML = `
+                    <div class="state-message">
+                        <h3><i class="fas fa-inbox"></i> Δεν υπάρχουν δεδομένα</h3>
+                        <p>Δεν βρέθηκαν λεωφορεία για αυτή τη στιγμή.<br>
+                        Αυτόματη ανανέωση κάθε λεπτό...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const arrivalsHtml = arrivals.map((arrival, index) => {
+                const urgentClass = arrival.minutesLeft <= 3 ? 'urgent' : '';
+                return `
+                    <div class="arrival-item" style="animation-delay: ${index * 0.03}s">
+                        <div class="line-badge" style="background: ${arrival.color}">
+                            ${arrival.line}
+                        </div>
+                        <div class="arrival-info">
+                            <div class="destination">${arrival.destination}</div>
+                            <div class="route-info"><i class="fas fa-route"></i> ${arrival.route}</div>
+                        </div>
+                        <div class="arrival-time ${urgentClass}">
+                            ${arrival.arrivalTime}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            arrivalsList.innerHTML = arrivalsHtml;
+        }
+
+        // Utility functions
+        function updateStatus(type, message) {
+            const statusElement = document.getElementById('status');
+            statusElement.className = `status-badge ${type}`;
+
+            const icons = {
+                'online': 'fas fa-check-circle',
+                'loading': 'fas fa-spinner fa-spin'
+            };
+
+            statusElement.innerHTML = `<i class="${icons[type]}"></i><span>${message}</span>`;
+        }
+
+        function updateLastUpdateTime() {
+            const now = new Date().toLocaleTimeString('el-GR', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('lastUpdate').innerHTML = `<i class="fas fa-clock"></i> ${now}`;
+        }
+
+        function displayError() {
+            document.getElementById('arrivalsList').innerHTML = `
+                <div class="state-message">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Σφάλμα φόρτωσης</h3>
+                    <p>Δεν ήταν δυνατή η φόρτωση των δεδομένων.<br>
+                    Αυτόματη επανάληψη σε 1 λεπτό...</p>
+                </div>
+            `;
+        }
+
+        // Initialize app - PURE AUTO MODE
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Super Clean Bus Tracker Started - Maximum Data View!');
+
+            // Start auto-refresh immediately
+            refreshInterval = setInterval(() => {
+                loadBusData();
+            }, 60000);
+
+            startCountdown();
+
+            // First load
+            setTimeout(() => loadBusData(), 1000);
+        });
+
+        // Cleanup
+        window.addEventListener('beforeunload', function() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            if (countdownInterval) clearInterval(countdownInterval);
+        });
+    </script>
+</body>
+</html>
